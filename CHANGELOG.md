@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.0](https://github.com/mr-devboy/dtek-monitor/compare/v3.1.3...v3.2.0) (2026-12-21)
+
+
+### Features
+
+* delete service message after chat title update ([cfe3047](https://github.com/mr-devboy/dtek-monitor/commit/cfe30470327d9ebe48cbeed4dce2ef9af0cd14a1))
+
+
+### Code Refactoring
+
+* extract messenger request and json file helpers ([014b4e3](https://github.com/mr-devboy/dtek-monitor/commit/014b4e3192dc5691faa11223cfed3208ccd26a7c))
+
 ## [3.1.3](https://github.com/mr-devboy/dtek-monitor/compare/v3.1.2...v3.1.3) (2026-11-24)
 
 

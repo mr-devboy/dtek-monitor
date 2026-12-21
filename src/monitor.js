@@ -1,7 +1,6 @@
 import { chromium } from "playwright"
 
 import {
-  TELEGRAM_API,
   TELEGRAM_BOT_TOKEN,
   TELEGRAM_CHAT_ID,
   TELEGRAM_UPDATE_CHAT_TITLE,
@@ -19,13 +18,14 @@ import {
 } from "./constants.js"
 
 import {
-  capitalize,
   checkIsNight,
   deleteLastMessage,
   getCurrentTime,
   loadLastMessage,
+  requestMessenger,
   saveLastMessage,
-} from "./helpers.js"
+} from "./helpers/index.js"
+import { capitalize } from "./utils.js"
 
 let getInfoRetries = 0
 let sendNotificationRetries = 0
@@ -172,10 +172,7 @@ async function updateChatTitle(isOutage) {
   if (!TELEGRAM_UPDATE_CHAT_TITLE || TARGET) return
 
   try {
-    const chat = await fetch(
-      `${TELEGRAM_API}/getChat?chat_id=${TELEGRAM_CHAT_ID}`
-    )
-    const { result } = await chat.json()
+    const { result } = await requestMessenger("getChat")
     if (!result?.title) return
 
     const title = result.title.replace(`${OUTAGE_ICON} `, "")
@@ -185,11 +182,7 @@ async function updateChatTitle(isOutage) {
 
     if (newTitle === result.title) return
 
-    await fetch(`${TELEGRAM_API}/setChatTitle`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, title: newTitle }),
-    })
+    await requestMessenger("setChatTitle", { title: newTitle })
   } catch (error) {
     console.error(`❌ Updating chat title failed: ${error.message}.`)
   }
@@ -207,28 +200,21 @@ async function sendNotification({ text, outageText }) {
   const isReply = Boolean(lastMessage.message_id) && isOutageChanged
 
   try {
-    const response = await fetch(
-      `${TELEGRAM_API}/${isEdit ? "editMessageText" : "sendMessage"}`,
+    const data = await requestMessenger(
+      isEdit ? "editMessageText" : "sendMessage",
       {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: TELEGRAM_CHAT_ID,
-          text,
-          parse_mode: "HTML",
-          disable_notification: checkIsNight(),
-          message_id: isEdit ? lastMessage.message_id : undefined,
-          reply_parameters: isReply
-            ? {
-                message_id: lastMessage.message_id,
-                allow_sending_without_reply: true,
-              }
-            : undefined,
-        }),
+        text,
+        parse_mode: "HTML",
+        disable_notification: checkIsNight(),
+        message_id: isEdit ? lastMessage.message_id : undefined,
+        reply_parameters: isReply
+          ? {
+              message_id: lastMessage.message_id,
+              allow_sending_without_reply: true,
+            }
+          : undefined,
       }
     )
-
-    const data = await response.json()
 
     if (data.description?.includes("not modified")) {
       console.log("🟡 Notification not changed.")

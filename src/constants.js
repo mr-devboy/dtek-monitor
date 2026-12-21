@@ -33,5 +33,7 @@ const ARTIFACTS_DIR = path.resolve("artifacts", TARGET ?? "")
 
 export const LAST_MESSAGE_FILE = path.join(ARTIFACTS_DIR, "last-message.json")
 
+export const SERVICE_MESSAGES_LOOKUP_COUNT = 10
+
 export const RETRIES_MAX_COUNT = 5
 export const RETRIES_TIMEOUT = 5000

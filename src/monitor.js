@@ -15,6 +15,7 @@ import {
   SHUTDOWNS_PAGE,
   RETRIES_MAX_COUNT,
   RETRIES_TIMEOUT,
+  SERVICE_MESSAGES_LOOKUP_COUNT,
 } from "./constants.js"
 
 import {
@@ -183,8 +184,24 @@ async function updateChatTitle(isOutage) {
     if (newTitle === result.title) return
 
     await requestMessenger("setChatTitle", { title: newTitle })
+
+    await deleteServiceMessages()
   } catch (error) {
     console.error(`❌ Updating chat title failed: ${error.message}.`)
+  }
+}
+
+async function deleteServiceMessages() {
+  const { result = [] } = await requestMessenger("getUpdates", {
+    offset: -SERVICE_MESSAGES_LOOKUP_COUNT,
+    allowed_updates: ["channel_post"],
+  })
+  for (const { channel_post: post } of result) {
+    if (!post?.pinned_message && !post?.new_chat_title) continue
+    await requestMessenger("deleteMessage", {
+      chat_id: post.chat.id,
+      message_id: post.message_id,
+    })
   }
 }
 

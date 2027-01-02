@@ -28,6 +28,7 @@ export const shutdownsPages = {
 
 export const SHUTDOWNS_PAGE =
   shutdownsPages[String(REGION).toLocaleLowerCase()] ?? shutdownsPages["kr"]
+export const SHUTDOWNS_PROXY = process.env.SHUTDOWNS_PROXY
 
 const ARTIFACTS_DIR = path.resolve("artifacts", TARGET ?? "")
 

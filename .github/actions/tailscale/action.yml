@@ -1,0 +1,36 @@
+name: Connect to Tailscale
+description: Connect to Tailscale and provide a proxy through an online exit node
+
+inputs:
+  oauth-client-id:
+    description: Client ID of the Tailscale OpenID Connect credential
+    required: true
+  socks5-server:
+    description: Address for the local SOCKS5 server
+    default: localhost:1055
+
+outputs:
+  proxy:
+    description: Proxy URL
+    value: ${{ steps.exit-node.outputs.proxy }}
+
+runs:
+  using: composite
+  steps:
+    - name: Connect to Tailscale
+      uses: tailscale/github-action@v4
+      with:
+        oauth-client-id: ${{ inputs.oauth-client-id }}
+        audience: api.tailscale.com/${{ inputs.oauth-client-id }}
+        tags: tag:ci
+        tailscaled-args: --tun=userspace-networking --socks5-server=${{ inputs.socks5-server }}
+
+    - name: Select exit node
+      id: exit-node
+      shell: bash
+      env:
+        SOCKS5_SERVER: ${{ inputs.socks5-server }}
+      run: |
+        EXIT_NODE=$(tailscale status --json | jq -er '[.Peer[]? | select(.ExitNodeOption and .Online)][0].TailscaleIPs[0]')
+        sudo tailscale set --exit-node="$EXIT_NODE"
+        echo "proxy=socks5://$SOCKS5_SERVER" >> "$GITHUB_OUTPUT"

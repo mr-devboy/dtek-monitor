@@ -13,6 +13,7 @@ import {
   TARGET,
   ADDRESS,
   SHUTDOWNS_PAGE,
+  SHUTDOWNS_PROXY,
   RETRIES_MAX_COUNT,
   RETRIES_TIMEOUT,
   SERVICE_MESSAGES_LOOKUP_COUNT,
@@ -34,13 +35,19 @@ let sendNotificationRetries = 0
 async function getInfo() {
   console.log("🌀 Getting info...")
 
-  const browser = await chromium.launch({ headless: true })
+  const isProxyNeeded = getInfoRetries > 0 && Boolean(SHUTDOWNS_PROXY)
+  const browser = await chromium.launch({
+    headless: true,
+    proxy: isProxyNeeded ? { server: SHUTDOWNS_PROXY } : undefined,
+  })
 
   try {
     const browserPage = await browser.newPage()
-    await browserPage.goto(SHUTDOWNS_PAGE, {
+    const response = await browserPage.goto(SHUTDOWNS_PAGE, {
       waitUntil: "load",
     })
+
+    if (!response.ok()) throw Error(`status ${response.status()}`)
 
     const csrfTokenTag = await browserPage.waitForSelector(
       'meta[name="csrf-token"]',

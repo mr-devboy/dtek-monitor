@@ -14,6 +14,7 @@ concurrency:
 permissions:
   contents: write
   actions: write
+  id-token: write
 
 jobs:
   monitor:
@@ -28,6 +29,8 @@ jobs:
     environment:
       name: ${{ matrix.target }}
       deployment: false
+    env:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
 
     steps:
       - name: Checkout code
@@ -61,8 +64,18 @@ jobs:
           npm ci
           npx playwright install chromium
 
+      - name: Connect to Tailscale
+        id: tailscale
+        if: env.TS_OAUTH_CLIENT_ID != ''
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: ./.github/actions/tailscale
+        with:
+          oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
+
       - name: Run monitoring script
         env:
+          SHUTDOWNS_PROXY: ${{ steps.tailscale.outputs.proxy }}
           TARGET: ${{ matrix.target }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

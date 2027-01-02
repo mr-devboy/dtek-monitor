@@ -84,7 +84,7 @@ jobs:
           STREET: ${{ secrets.STREET }}
           HOUSE: ${{ secrets.HOUSE }}
           TELEGRAM_UPDATE_CHAT_TITLE: ${{ vars.TELEGRAM_UPDATE_CHAT_TITLE }}
-        run: node ./src/monitor.js
+        run: xvfb-run node ./src/monitor.js
 
       - name: Commit updated artifacts
         run: |

@@ -37,7 +37,7 @@ async function getInfo() {
 
   const isProxyNeeded = getInfoRetries > 0 && Boolean(SHUTDOWNS_PROXY)
   const browser = await chromium.launch({
-    headless: true,
+    headless: false,
     proxy: isProxyNeeded ? { server: SHUTDOWNS_PROXY } : undefined,
   })
 

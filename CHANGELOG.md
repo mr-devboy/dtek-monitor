@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.1](https://github.com/mr-devboy/dtek-monitor/compare/v3.3.0...v3.3.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* open shutdowns page in headed browser ([60700bb](https://github.com/mr-devboy/dtek-monitor/commit/60700bb3fa9206d17ab0d0f8fbd0bf6274f1093b))
+
 ## [3.3.0](https://github.com/mr-devboy/dtek-monitor/compare/v3.2.0...v3.3.0) (2027-01-02)
 
 

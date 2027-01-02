@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.0](https://github.com/mr-devboy/dtek-monitor/compare/v3.2.0...v3.3.0) (2027-01-02)
+
+
+### Features
+
+* load shutdowns page through tailscale exit node ([9be5bd0](https://github.com/mr-devboy/dtek-monitor/commit/9be5bd0dec5983608f7bd07f13e5934b705c0747))
+
 ## [3.2.0](https://github.com/mr-devboy/dtek-monitor/compare/v3.1.3...v3.2.0) (2026-12-21)
 
 
